@@ -9,7 +9,7 @@ Open it:
 - Press Ctrl+Alt+B to open or close the settings panel.
 
 Main settings:
-- Active, and off while Spotify is in the background.
+- Active, and what happens when Spotify is not in front: saver mode (30 fps), full speed, or off.
 - Mode: Bar hammer, Every beat equal, Bars only.
 - Color: Cover palette, Cover average (vivid or exact), Rainbow.
 - Strength, glow width, base glow, timing.
@@ -27,7 +27,7 @@ Manual:
 
 ## Performance
 
-Drawing pauses while Spotify is not the focused window, so games keep their frame time.
+When Spotify is not the focused window (for example on a second screen while you play), it keeps running in a saver mode at 30 frames per second, so games keep most of their frame time. It only stops while Spotify is minimised or fully hidden.
 
 ## Privacy
 

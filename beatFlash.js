@@ -1,9 +1,9 @@
 // NAME: Beat Flash
 // AUTHOR: gergiooooo
 // DESCRIPTION: A glowing screen edge that flashes on the beat of the current Spotify song.
-// VERSION: 5
+// VERSION: 6
 // LICENSE: MIT
-// Turns off while Spotify is in the background, so games keep their frame time.
+// When Spotify is not in front (second screen) it keeps running at 30 fps; you can also choose full speed or off.
 (function BeatFlash() {
   if (!(window.Spicetify?.Player && Spicetify?.Platform && document.body)) {
     setTimeout(BeatFlash, 200);
@@ -22,7 +22,7 @@
   const KEY = "beat-flash-v4";
   const DEFAULTS = {
     enabled: true,
-    bgPause: true,
+    bgMode: "slow",
     mode: "hammer",
     colorMode: "palette",
     strength: 100,
@@ -36,6 +36,7 @@
   try { S = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch (_) {}
 
   for (const k in DEFAULTS) if (typeof S[k] !== typeof DEFAULTS[k] || (typeof S[k] === "number" && !Number.isFinite(S[k]))) S[k] = DEFAULTS[k];
+  if (!["slow", "full", "off"].includes(S.bgMode)) S.bgMode = DEFAULTS.bgMode;
   for (const [k, lo, hi] of [["strength", 20, 200], ["width", 10, 120], ["ambient", 0, 40], ["offsetMs", -300, 300]]) S[k] = Math.min(hi, Math.max(lo, S[k]));
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
 
@@ -396,12 +397,13 @@
 
   function frame(now) {
     requestAnimationFrame(frame);
+    if (S.bgMode === "slow" && !document.hasFocus() && now - lastFrame < 31) return;
     const dt = Math.min(100, now - lastFrame);
     lastFrame = now;
 
     let playing = true;
     try { playing = Spicetify.Player.isPlaying(); } catch (_) {}
-    if (S.bgPause && (document.hidden || !document.hasFocus())) { playing = false; glowE = coreE = punchE = ambientNow = 0; }
+    if (document.hidden || (S.bgMode === "off" && !document.hasFocus())) { playing = false; glowE = coreE = punchE = ambientNow = 0; }
 
     if (S.enabled && playing && events.length) {
       const prog = Spicetify.Player.getProgress();
@@ -433,7 +435,8 @@
     <div class="bf-status"></div>
 
     <label class="bf-row"><span>Active</span><input type="checkbox" data-k="enabled"></label>
-    <label class="bf-row"><span>Off while Spotify is in the background</span><input type="checkbox" data-k="bgPause"></label>
+    <label class="bf-row"><span>When Spotify is not in front</span>
+      <select data-k="bgMode"><option value="slow">Keep running, saver mode</option><option value="full">Keep running, full speed</option><option value="off">Off</option></select></label>
 
     <label class="bf-row"><span>Mode</span>
       <select data-k="mode">
@@ -594,5 +597,5 @@
   onSongChange();
   requestAnimationFrame(frame);
   setTimeout(() => hit({ s: 1.2, bar: true }), 600);
-  log("v5 geladen");
+  log("v6 geladen");
 })();
