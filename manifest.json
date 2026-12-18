@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Beat Flash",
+    "description": "A glowing screen edge that flashes on the beat of the current Spotify song.",
+    "preview": "previews/beatFlash.png",
+    "main": "beatFlash.js",
+    "readme": "README.md",
+    "authors": [
+      {
+        "name": "gergiooooo",
+        "url": "https://github.com/gergiooooo"
+      }
+    ],
+    "tags": [
+      "visualizer",
+      "beat",
+      "lights"
+    ]
+  }
+]
