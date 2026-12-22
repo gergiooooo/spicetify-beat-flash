@@ -1,7 +1,7 @@
 // NAME: Beat Flash
 // AUTHOR: gergiooooo
 // DESCRIPTION: A glowing screen edge that flashes on the beat of the current Spotify song.
-// VERSION: 6
+// VERSION: 7
 // LICENSE: MIT
 // When Spotify is not in front (second screen) it keeps running at 30 fps; you can also choose full speed or off.
 (function BeatFlash() {
@@ -31,6 +31,7 @@
     offsetMs: 0,
     loudness: true,
     punch: true,
+    wave: true,
   };
   let S = { ...DEFAULTS };
   try { S = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch (_) {}
@@ -224,6 +225,7 @@
     #bf-root > div { position: absolute; inset: 0; opacity: 0; will-change: opacity; }
     #bf-glow { box-shadow: inset 0 0 calc(var(--bf-w) * 1.6) calc(var(--bf-w) * 0.7) var(--bf-c); }
     #bf-core { box-shadow: inset 0 0 calc(var(--bf-w) * 0.35) calc(var(--bf-w) * 0.12) var(--bf-core); }
+    #bf-wave { border-radius: 40px; box-shadow: inset 0 0 90px 10px var(--bf-c), inset 0 0 14px 2px var(--bf-core); }
     #bf-punch { background: radial-gradient(ellipse at center, transparent 40%, var(--bf-c) 150%); }
 
     #bf-panel { position: fixed; right: 24px; bottom: 110px; width: 310px; max-height: 72vh; overflow: auto;
@@ -262,11 +264,11 @@
 
   const root = document.createElement("div");
   root.id = "bf-root";
-  root.innerHTML = `<div id="bf-punch"></div><div id="bf-glow"></div><div id="bf-core"></div>`;
+  root.innerHTML = `<div id="bf-wave"></div><div id="bf-punch"></div><div id="bf-glow"></div><div id="bf-core"></div>`;
   document.body.appendChild(root);
   const glowEl = root.querySelector("#bf-glow");
   const coreEl = root.querySelector("#bf-core");
-  const punchEl = root.querySelector("#bf-punch");
+  const punchEl = root.querySelector("#bf-punch"), waveEl = root.querySelector("#bf-wave");
 
   const setWidth = () => document.documentElement.style.setProperty("--bf-w", S.width + "px");
   setWidth();
@@ -373,16 +375,17 @@
     }
   }
 
-  let glowE = 0, coreE = 0, punchE = 0, ambientNow = 0;
+  let glowE = 0, coreE = 0, punchE = 0, ambientNow = 0, waveAt = -1e9, waveK = 0;
   let lastFrame = performance.now();
   let lastProg = 0;
-  const written = { g: -1, c: -1, p: -1 };
+  const written = { g: -1, c: -1, p: -1, w: -1 };
 
   function hit(e) {
     const k = (S.strength / 100) * e.s;
     glowE = Math.max(glowE, Math.min(1.25, k));
     coreE = Math.max(coreE, Math.min(1, k * (e.bar ? 1 : 0.55)));
     if (e.bar) {
+      if (S.wave && e.s > 0.95 && lastFrame - waveAt > 900) { waveAt = lastFrame; waveK = Math.min(0.75, 0.6 * k); }
       if (S.punch) punchE = Math.max(punchE, Math.min(0.4, 0.24 * k));
       if (S.colorMode === "palette" || S.colorMode === "rainbow") nextColor();
     }
@@ -426,6 +429,9 @@
     write(glowEl, ambientNow + glowE, "g");
     write(coreEl, coreE, "c");
     write(punchEl, punchE, "p");
+    const u = playing ? Math.min(1, (now - waveAt) / 700) : 1;
+    if (u < 1) waveEl.style.transform = `scale(${(1.04 - 0.5 * (1 - (1 - u) ** 2)).toFixed(4)})`;
+    write(waveEl, waveK * (1 - u) ** 1.5, "w");
   }
 
   const panel = document.createElement("div");
@@ -468,6 +474,7 @@
 
     <label class="bf-row"><span>Drops hit harder</span><input type="checkbox" data-k="loudness"></label>
     <label class="bf-row"><span>Bar punch (full screen)</span><input type="checkbox" data-k="punch"></label>
+    <label class="bf-row"><span>Light wave on loud bars</span><input type="checkbox" data-k="wave"></label>
 
     <div class="bf-btns"><button data-a="test">Test flash</button><button data-a="reset">Reset</button></div>
     <div class="bf-hint">Ctrl+Alt+B opens and closes this window</div>

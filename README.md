@@ -2,7 +2,10 @@
 
 ![Beat Flash](previews/beatFlash.png)
 
-A glowing edge around the screen that flashes on the beat of the current song.
+A glowing edge around the screen that flashes on the beat of the current song, in the colours of the album cover. On loud bars a wave of light runs in from the edge.
+
+If you like Beat Flash, a star on this page helps other people find it. Ideas and bugs: open an [issue](../../issues).
+
 
 Open it:
 - Click the Beat Flash button in the Spotify bar.
@@ -13,7 +16,7 @@ Main settings:
 - Mode: Bar hammer, Every beat equal, Bars only.
 - Color: Cover palette, Cover average (vivid or exact), Rainbow.
 - Strength, glow width, base glow, timing.
-- Drops hit harder. Bar punch (full screen).
+- Drops hit harder. Bar punch (full screen). Light wave on loud bars.
 - Buttons: Test flash, Reset.
 
 ## Install
